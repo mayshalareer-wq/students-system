@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <title>Students System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1> نظام الطلاب</h1>
+
+<table id="studentsTable">
+    <thead>
+        <tr>
+            <th>الاسم</th>
+            <th>العمر</th>
+            <th>الدرجة</th>
+            <th>الحالة</th>
+        </tr>
+    </thead>
+    <tbody></tbody>
+</table>
+
+<div class="stats" id="stats"></div>
+
+<script>
+fetch("students.php")
+.then(res => res.json())
+.then(data => {
+
+    const table = document.querySelector("#studentsTable tbody");
+
+    function calculateStatus(grade){
+        if (grade >= 90) return "ممتاز";
+        else if (grade >= 80) return "جيد جدا";
+        else if (grade >= 70) return "جيد";
+        else if (grade >= 60) return "مقبول";
+        else return "راسب";
+    }
+
+    data.students.forEach(s => {
+        let status = calculateStatus(s.grade);
+
+        let row = `
+            <tr>
+                <td>${s.name}</td>
+                <td>${s.age}</td>
+                <td>${s.grade}</td>
+                <td class="${status === 'راسب' ? 'fail' : 'success'}">${status}</td>
+            </tr>
+        `;
+        table.innerHTML += row;
+    });
+
+    document.getElementById("stats").innerHTML = `
+        <h2> الإحصائيات</h2>
+        <p>أعلى درجة: ${data.max}</p>
+        <p>أقل درجة: ${data.min}</p>
+        <p>المعدل: ${data.average}</p>
+        <p>عدد الناجحين: ${data.passed}</p>
+    `;
+});
+</script>
+
+</body>
+</html>
